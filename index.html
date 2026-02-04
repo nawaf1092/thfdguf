@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Task Game</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Tahoma;
+    background: linear-gradient(135deg,#1e1e2f,#2c2c54);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    margin-bottom: 5px;
+}
+
+.stats {
+    background: #111;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.progress {
+    background: #444;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#00ffcc,#00ccff);
+}
+
+input {
+    width: 70%;
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    background: #00ccff;
+    color: black;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .8;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: #222;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎮 Task Game</h1>
+<p>حوّل مهامك إلى لعبة</p>
+
+<div class="stats">
+    <h3>Level: <span id="level">1</span></h3>
+    <h3>XP: <span id="xp">0</span>/100</h3>
+
+    <div class="progress">
+        <div class="progress-bar" id="bar"></div>
+    </div>
+</div>
+
+<input id="taskInput" placeholder="اكتب مهمة جديدة">
+<button onclick="addTask()">➕ إضافة</button>
+
+<ul id="taskList"></ul>
+
+</div>
+
+<script>
+let xp = localStorage.getItem("xp") || 0;
+let level = localStorage.getItem("level") || 1;
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+xp = Number(xp);
+level = Number(level);
+
+function save(){
+    localStorage.setItem("xp",xp);
+    localStorage.setItem("level",level);
+    localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function update(){
+    document.getElementById("xp").innerText = xp;
+    document.getElementById("level").innerText = level;
+
+    let percent = (xp/100)*100;
+    document.getElementById("bar").style.width = percent+"%";
+
+    save();
+}
+
+function addTask(){
+
+    let input = document.getElementById("taskInput");
+    let text = input.value.trim();
+
+    if(text=="") return;
+
+    tasks.push(text);
+
+    input.value="";
+
+    render();
+}
+
+function completeTask(i){
+
+    xp += 20;
+
+    if(xp >= 100){
+        xp -= 100;
+        level++;
+        alert("🎉 Level Up!");
+    }
+
+    tasks.splice(i,1);
+
+    render();
+}
+
+function render(){
+
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((t,i)=>{
+
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+            <span>${t}</span>
+            <button onclick="completeTask(${i})">✔</button>
+        `;
+
+        list.appendChild(li);
+    });
+
+    update();
+}
+
+render();
+</script>
+
+</body>
+</html>
